@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#0b9fc3">
+<title>Au Bonheur des Achats - Calculateur d'importation</title>
+<style>
+:root{
+  --blue:#0a9fc2;
+  --blue-dark:#0785a5;
+  --blue-light:#eaf8fc;
+  --gold:#d2a52d;
+  --gold-light:#fff9e7;
+  --bg:#f7f8f8;
+  --text:#24303a;
+  --muted:#68747d;
+  --line:#dfe7ea;
+  --white:#fff;
+  --green:#168a62;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--text)}
+body{min-height:100vh}
+.app{width:100%;max-width:680px;margin:auto;padding:14px 14px 28px}
+.header{text-align:center;padding:8px 5px 15px}
+.brand{font-family:Georgia,serif;font-weight:700;font-size:24px;color:#a17c18;margin:0}
+.title{font-size:14px;color:#626a70;margin-top:4px}
+.card{background:var(--white);border:1px solid #e2e7e9;border-radius:18px;padding:17px 16px;margin-bottom:13px;box-shadow:0 2px 8px rgba(30,50,60,.06)}
+.card.gold{border:2px solid #d5ae3d}
+.card h2{font-size:19px;margin:0 0 15px;display:flex;align-items:center;gap:8px}
+.icon{font-size:18px}
+.exchange{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{margin-bottom:12px}
+.field:last-child{margin-bottom:0}
+label{display:block;font-size:13px;font-weight:700;margin-bottom:6px;color:#313b42}
+.input-wrap{position:relative}
+input,select{
+  width:100%;height:45px;border:1px solid #d9e1e5;border-radius:9px;
+  padding:0 12px;font-size:15px;background:#fff;color:var(--text);
+  outline:none;
+}
+input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(10,159,194,.10)}
+.unit{position:absolute;right:12px;top:13px;color:#69757c;font-size:13px;pointer-events:none}
+.with-unit input{padding-right:43px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:13px}
+.tab{
+  height:45px;border:0;border-radius:10px;background:#dce6ea;color:#43515a;
+  font-weight:800;font-size:13px;cursor:pointer
+}
+.tab.active{background:var(--blue);color:#fff}
+.section-note{background:var(--blue-light);border-left:4px solid var(--blue);padding:11px 12px;border-radius:8px;color:#33616d;font-size:12px;font-weight:700;margin-bottom:15px}
+.dim-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.dim-grid .field{margin:0}
+.dim-grid label{font-size:12px}
+.sub-title{font-size:15px;font-weight:800;margin:17px 0 10px}
+.radio-list{display:grid;gap:8px}
+.radio{
+  border:1px solid var(--line);border-radius:10px;padding:11px;
+  font-size:13px;cursor:pointer;display:flex;align-items:flex-start;gap:8px
+}
+.radio input{width:auto;height:auto;margin-top:2px}
+.rate-text{font-size:12px;color:var(--muted);margin-top:5px}
+.calc-btn{
+  width:100%;height:47px;border:0;border-radius:9px;background:var(--blue);
+  color:#fff;font-weight:800;font-size:15px;cursor:pointer;margin-top:15px
+}
+.calc-btn:active{transform:translateY(1px)}
+.summary{background:#f4fafb;border:1px solid #d9edf2;border-radius:13px;padding:14px;margin-top:14px}
+.summary-title{font-size:15px;font-weight:800;margin-bottom:12px}
+.row{display:flex;justify-content:space-between;gap:15px;padding:7px 0;border-bottom:1px dashed #d9e4e7;font-size:13px}
+.row:last-child{border-bottom:0}
+.row span:first-child{color:#53616a}
+.row strong{text-align:right}
+.total{margin-top:10px;padding:14px;border-radius:10px;background:var(--gold-light);border-top:1px solid #f0df9f;display:flex;justify-content:space-between;align-items:center}
+.total span{font-weight:800}
+.total strong{font-size:20px;color:#a17c18}
+.profit{background:#eefaf5;border-color:#cdebdc}
+.profit strong{color:var(--green)}
+.hidden{display:none!important}
+.footer{text-align:center;color:#89939a;font-size:11px;padding:4px}
+.small{font-size:11px;color:var(--muted);line-height:1.45;margin-top:8px}
+@media(max-width:430px){
+  .app{padding:9px 10px 24px}
+  .card{padding:15px 13px}
+  .exchange{gap:8px}
+  .dim-grid{gap:7px}
+  .brand{font-size:22px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="brand">Au Bonheur des Achats</div>
+    <div class="title">Calculateur d'importation</div>
+  </header>
+
+  <section class="card gold">
+    <h2><span class="icon">⚙️</span> Taux de change</h2>
+    <div class="exchange">
+      <div class="field">
+        <label>1 Yuan =</label>
+        <div class="input-wrap with-unit">
+          <input id="yuanRate" type="number" value="670" min="0" step="1">
+          <span class="unit">Ar</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>1 Dollar =</label>
+        <div class="input-wrap with-unit">
+          <input id="usdRate" type="number" value="4800" min="0" step="1">
+          <span class="unit">Ar</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="tabs">
+    <button class="tab active" id="seaTab" onclick="switchMode('sea')">🚢 MARITIME</button>
+    <button class="tab" id="airTab" onclick="switchMode('air')">✈️ AVION</button>
+  </div>
+
+  <section id="seaPanel" class="card">
+    <h2><span class="icon">🚢</span> Calcul Maritime</h2>
+
+    <div class="section-note" id="seaRateText">Frais de transport : 425 $ / m³</div>
+
+    <div class="sub-title">📐 Dimensions du colis</div>
+    <div class="dim-grid">
+      <div class="field"><label>Hauteur (cm)</label><input id="seaH" type="number" placeholder="Ex : 50" min="0" step="0.1"></div>
+      <div class="field"><label>Longueur (cm)</label><input id="seaL" type="number" placeholder="Ex : 100" min="0" step="0.1"></div>
+      <div class="field"><label>Largeur (cm)</label><input id="seaW" type="number" placeholder="Ex : 80" min="0" step="0.1"></div>
+    </div>
+
+    <div class="field" style="margin-top:14px">
+      <label>Quantité produit / colis</label>
+      <input id="seaQty" type="number" value="1" min="1" step="1">
+    </div>
+
+    <div class="sub-title">🚢 Type de marchandise</div>
+    <div class="radio-list">
+      <label class="radio"><input type="radio" name="seaType" value="425" checked onchange="updateSeaRate()"> A — DANGER : 425 $ / m³</label>
+      <label class="radio"><input type="radio" name="seaType" value="360" onchange="updateSeaRate()"> B — GÉNÉRAL : 360 $ / m³</label>
+    </div>
+
+    <div class="field" style="margin-top:14px">
+      <label>Prix d'achat (Yuan / produit)</label>
+      <div class="input-wrap with-unit"><input id="seaBuy" type="number" placeholder="Ex : 1000" min="0" step="0.01"><span class="unit">¥</span></div>
+    </div>
+
+    <button type="button" class="calc-btn" onclick="calculateSea()">🧮 Calculer</button>
+
+    <div class="summary">
+      <div class="summary-title">📊 Récapitulatif Maritime</div>
+      <div class="row"><span>Volume total</span><strong id="seaVolume">0,00 m³</strong></div>
+      <div class="row"><span>Prix d'achat</span><strong id="seaPurchase">0 Ar</strong></div>
+      <div class="row"><span>Frais transport</span><strong id="seaShipping">0 Ar</strong></div>
+      <div class="row"><span>Prix de revient / produit</span><strong id="seaUnit">0 Ar</strong></div>
+      <div class="total"><span>TOTAL</span><strong id="seaTotal">0 Ar</strong></div>
+    </div>
+  </section>
+
+  <section id="airPanel" class="card hidden">
+    <h2><span class="icon">✈️</span> Calcul Avion</h2>
+
+    <div class="sub-title">1 — NORMAL</div>
+    <div class="radio-list">
+      <label class="radio"><input type="radio" name="airType" value="67500" checked> A — Marchandise générale : 67 500 Ar/kg</label>
+      <label class="radio"><input type="radio" name="airType" value="128000"> B — Marchandise avec batterie : 128 000 Ar/kg</label>
+      <label class="radio"><input type="radio" name="airType" value="88000"> C — Marchandise sensitive : 88 000 Ar/kg</label>
+      <label class="radio"><input type="radio" name="airType" value="78800"> 2 — GÉNÉRAL EXPRESS : 78 800 Ar/kg</label>
+    </div>
+
+    <div class="sub-title">⚖️ Poids réel</div>
+    <div class="field"><input id="airReal" type="number" placeholder="Ex : 10" min="0" step="0.01"><div class="rate-text">Poids réel en kilogrammes</div></div>
+
+    <div class="sub-title">📦 Poids volumétrique (H × L × l / 6000)</div>
+    <div class="dim-grid">
+      <div class="field"><label>Hauteur (cm)</label><input id="airH" type="number" placeholder="Ex : 50" min="0" step="0.1"></div>
+      <div class="field"><label>Longueur (cm)</label><input id="airL" type="number" placeholder="Ex : 100" min="0" step="0.1"></div>
+      <div class="field"><label>Largeur (cm)</label><input id="airW" type="number" placeholder="Ex : 80" min="0" step="0.1"></div>
+    </div>
+
+    <div class="field" style="margin-top:14px">
+      <label>Quantité produit / colis</label>
+      <input id="airQty" type="number" value="1" min="1" step="1">
+    </div>
+
+    <div class="field" style="margin-top:14px">
+      <label>Prix d'achat (Yuan / produit)</label>
+      <div class="input-wrap with-unit"><input id="airBuy" type="number" placeholder="Ex : 1000" min="0" step="0.01"><span class="unit">¥</span></div>
+    </div>
+
+    <button type="button" class="calc-btn" onclick="calculateAir()">🧮 Calculer</button>
+
+    <div class="summary">
+      <div class="summary-title">📊 Récapitulatif Avion</div>
+      <div class="row"><span>Poids réel total</span><strong id="airRealTotal">0,00 kg</strong></div>
+      <div class="row"><span>Poids volumétrique / colis</span><strong id="airVolOne">0,00 kg</strong></div>
+      <div class="row"><span>Poids facturable total</span><strong id="airCharge">0,00 kg</strong></div>
+      <div class="row"><span>Prix d'achat</span><strong id="airPurchase">0 Ar</strong></div>
+      <div class="row"><span>Frais transport</span><strong id="airShipping">0 Ar</strong></div>
+      <div class="row"><span>Prix de revient / produit</span><strong id="airUnit">0 Ar</strong></div>
+      <div class="total"><span>TOTAL</span><strong id="airTotal">0 Ar</strong></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>💰 Vente & bénéfice</h2>
+    <div class="exchange">
+      <div class="field">
+        <label>Prix de vente / produit</label>
+        <div class="input-wrap with-unit"><input id="salePrice" type="number" placeholder="Ex : 150 000" min="0"><span class="unit">Ar</span></div>
+      </div>
+      <div class="field">
+        <label>Bénéfice souhaité</label>
+        <div class="input-wrap with-unit"><input id="profitPct" type="number" value="30" min="0" step="0.1"><span class="unit">%</span></div>
+      </div>
+    </div>
+    <button type="button" class="calc-btn" onclick="calculateSale()">📈 Calculer le bénéfice</button>
+    <div class="summary profit">
+      <div class="row"><span>Prix de revient / produit</span><strong id="saleUnit">0 Ar</strong></div>
+      <div class="row"><span>Prix conseillé / produit</span><strong id="recommended">0 Ar</strong></div>
+      <div class="row"><span>Chiffre d'affaires</span><strong id="revenue">0 Ar</strong></div>
+      <div class="total"><span>BÉNÉFICE</span><strong id="profit">0 Ar</strong></div>
+    </div>
+  </section>
+
+  <div class="footer">© Au Bonheur des Achats · Calculateur d'importation · Fonctionne hors ligne</div>
+</div>
+
+<script>
+let mode = 'sea';
+let lastTotal = 0;
+let lastQty = 1;
+
+function num(idOrValue){
+  const value = typeof idOrValue === 'string' && document.getElementById(idOrValue)
+    ? document.getElementById(idOrValue).value
+    : idOrValue;
+  const v = parseFloat(value);
+  return Number.isFinite(v) ? v : 0;
+}
+function money(v){ return Math.round(v).toLocaleString('fr-FR') + ' Ar'; }
+function decimal(v){ return v.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+
+function switchMode(m){
+  mode=m;
+  document.getElementById('seaPanel').classList.toggle('hidden',m!=='sea');
+  document.getElementById('airPanel').classList.toggle('hidden',m!=='air');
+  document.getElementById('seaTab').classList.toggle('active',m==='sea');
+  document.getElementById('airTab').classList.toggle('active',m==='air');
+}
+
+function updateSeaRate(){
+  const rate = document.querySelector('input[name="seaType"]:checked').value;
+  document.getElementById('seaRateText').textContent = 'Frais de transport : ' + Number(rate).toLocaleString('fr-FR') + ' $ / m³';
+}
+
+function calculateSea(){
+  const yuan=num('yuanRate'), usd=num('usdRate');
+  const h=num('seaH'), l=num('seaL'), w=num('seaW'), qty=Math.max(1,num('seaQty'));
+  const buy=num('seaBuy');
+  const volumeOne=(h*l*w)/1000000;
+  const volume=volumeOne*qty;
+  const rate=parseFloat(document.querySelector('input[name="seaType"]:checked').value) || 0;
+  const purchase=buy*yuan*qty;
+  const shipping=volume*rate*usd;
+  const total=purchase+shipping;
+  lastTotal=total; lastQty=qty;
+  document.getElementById('seaVolume').textContent=decimal(volume)+' m³';
+  document.getElementById('seaPurchase').textContent=money(purchase);
+  document.getElementById('seaShipping').textContent=money(shipping);
+  document.getElementById('seaUnit').textContent=money(total/qty);
+  document.getElementById('seaTotal').textContent=money(total);
+  calculateSale();
+}
+
+function calculateAir(){
+  const yuan=num('yuanRate');
+  const qty=Math.max(1,num('airQty'));
+  const buy=num('airBuy');
+  const real=num('airReal');
+  const h=num('airH'), l=num('airL'), w=num('airW');
+  const volOne=(h*l*w)/6000;
+  const chargeOne=Math.max(real,volOne);
+  const charge=chargeOne*qty;
+  const rate=parseFloat(document.querySelector('input[name="airType"]:checked').value) || 0;
+  const purchase=buy*yuan*qty;
+  const shipping=charge*rate;
+  const total=purchase+shipping;
+  lastTotal=total; lastQty=qty;
+  document.getElementById('airRealTotal').textContent=decimal(real*qty)+' kg';
+  document.getElementById('airVolOne').textContent=decimal(volOne)+' kg';
+  document.getElementById('airCharge').textContent=decimal(charge)+' kg';
+  document.getElementById('airPurchase').textContent=money(purchase);
+  document.getElementById('airShipping').textContent=money(shipping);
+  document.getElementById('airUnit').textContent=money(total/qty);
+  document.getElementById('airTotal').textContent=money(total);
+  calculateSale();
+}
+
+function calculateSale(){
+  const qty=Math.max(1,lastQty);
+  const unit=lastTotal/qty;
+  const sale=num('salePrice');
+  const pct=num('profitPct');
+  const recommended=unit*(1+pct/100);
+  const revenue=sale*qty;
+  const profit=revenue-lastTotal;
+  document.getElementById('saleUnit').textContent=money(unit);
+  document.getElementById('recommended').textContent=money(recommended);
+  document.getElementById('revenue').textContent=money(revenue);
+  document.getElementById('profit').textContent=money(profit);
+}
+
+window.addEventListener('load', function(){
+  updateSeaRate();
+  calculateSea();
+});
+
+document.querySelectorAll('input').forEach(el=>{
+  el.addEventListener('input',()=>{ if(mode==='sea') calculateSea(); else calculateAir(); });
+});
+document.querySelectorAll('input[name="airType"]').forEach(el=>el.addEventListener('change',calculateAir));
+</script>
+</body>
+</html>
